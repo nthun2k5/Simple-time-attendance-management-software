@@ -9,6 +9,7 @@ const routes = [
   { path: '/bao-cao', component: () => import('../pages/ReportPage.vue') },
   { path: '/phong-ban', component: () => import('../pages/DepartmentPage.vue') },
   { path: '/tai-khoan', component: () => import('../pages/AccountPage.vue') },
+  { path: '/nghi-phep', component: () => import('../pages/LeavePage.vue') },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
 ]
 

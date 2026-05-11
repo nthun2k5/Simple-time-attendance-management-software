@@ -14,8 +14,6 @@ def list_employees(
     return employee_service.list_employees(department_id=department_id, trang_thai=trang_thai)
 
 
-
-
 @router.get("/count-active")
 def count_active():
     return {"count": employee_service.count_active()}
@@ -50,5 +48,12 @@ def delete_employee(employee_id: int):
     try:
         employee_service.delete_employee(employee_id)
         return {"message": "Xóa nhân viên thành công"}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+@router.get("/{employee_id}/leave-balance")
+def get_leave_balance(employee_id: int):
+    try:
+        return employee_service.get_leave_balance(employee_id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

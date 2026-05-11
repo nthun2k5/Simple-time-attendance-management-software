@@ -5,7 +5,25 @@
 
 @layer base {
   * { box-sizing: border-box; }
-  body { @apply font-sans text-gray-800 bg-gray-50 m-0; }
+  body { 
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply text-gray-800 bg-gray-50 m-0 select-none; 
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+  input, textarea, [contenteditable="true"] {
+    @apply select-text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', sans-serif;
+    @apply tracking-tight;
+  }
 }
 
 @layer components {

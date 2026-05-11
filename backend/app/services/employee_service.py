@@ -49,3 +49,10 @@ def delete_employee(employee_id: int) -> bool:
 
 def count_active() -> int:
     return employee_repo.count_active_employees()
+
+
+def get_leave_balance(employee_id: int) -> dict:
+    emp = employee_repo.get_employee_by_id(employee_id)
+    if not emp:
+        raise ValueError("Không tìm thấy nhân viên")
+    return employee_repo.calculate_annual_leave(emp)

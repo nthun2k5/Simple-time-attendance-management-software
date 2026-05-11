@@ -81,43 +81,60 @@ def export_excel(
     header_fill = PatternFill(start_color="2563EB", end_color="2563EB", fill_type="solid")
     center = Alignment(horizontal="center")
 
-    headers = ["STT", "Mã NV", "Tên nhân viên", "Phòng ban", "Ca làm", "Ngày", "Giờ vào", "Trạng thái vào", "Giờ ra", "Trạng thái ra", "Tổng giờ"]
+    headers = ["STT", "Mã NV", "Tên nhân viên", "Phòng ban", "Ca làm", "Ngày", "Giờ vào", "Giờ ra", "Trạng thái", "Tổng giờ", "Giải trình", "Duyệt"]
     for col, h in enumerate(headers, 1):
         cell = ws.cell(row=1, column=col, value=h)
         cell.font = header_font
         cell.fill = header_fill
         cell.alignment = center
 
+    total_hours = 0
+    abnormal_days = 0
+    
     for i, r in enumerate(records, 1):
         ws.cell(row=i+1, column=1, value=i)
         ws.cell(row=i+1, column=2, value=r.get("ma_nhan_vien", ""))
         ws.cell(row=i+1, column=3, value=r.get("ten_nhan_vien", ""))
         ws.cell(row=i+1, column=4, value=r.get("phong_ban", ""))
+        
         ca = r.get("ten_ca")
         if ca and r.get("gio_bat_dau") and r.get("gio_ket_thuc"):
             ca = f"{ca} ({r.get('gio_bat_dau')} - {r.get('gio_ket_thuc')})"
         ws.cell(row=i+1, column=5, value=ca or "Chưa xếp ca")
         ws.cell(row=i+1, column=6, value=str(r.get("ngay", "")))
+        
         ci = r.get("check_in")
         co = r.get("check_out")
         ws.cell(row=i+1, column=7, value=ci.strftime("%H:%M:%S") if ci else "")
+        ws.cell(row=i+1, column=8, value=co.strftime("%H:%M:%S") if co else "")
+        
         tt = r.get("trang_thai", "")
-        ws.cell(row=i+1, column=8, value="Đi muộn" if tt in ["late", "late_early"] else "Đúng giờ" if ci else "")
-        ws.cell(row=i+1, column=9, value=co.strftime("%H:%M:%S") if co else "")
+        is_abnormal = tt in ["late", "late_early", "early_out"]
+        if is_abnormal:
+            abnormal_days += 1
+            
+        status_text = "Bất thường" if is_abnormal else "Đúng giờ" if ci else "Chưa vào"
+        ws.cell(row=i+1, column=9, value=status_text)
         
-        tt_out = ""
-        if co:
-            tt_out = "Đúng giờ"
-            if tt in ["early_out", "late_early"]:
-                tt_out = "Về sớm"
-            elif r.get("gio_ket_thuc"):
-                fmt_ra = "%H:%M:%S" if len(r["gio_ket_thuc"]) > 5 else "%H:%M"
-                dt_ra = datetime.strptime(f'{r.get("ngay")} {r["gio_ket_thuc"]}', f'%Y-%m-%d {fmt_ra}')
-                if (co.replace(tzinfo=None) - dt_ra).total_seconds() >= 1800:
-                    tt_out = "Về muộn"
-        
-        ws.cell(row=i+1, column=10, value=tt_out)
-        ws.cell(row=i+1, column=11, value=float(r.get("tong_gio") or 0))
+        # Chỉ cộng giờ nếu không bất thường HOẶC bất thường đã được duyệt
+        current_hours = float(r.get("tong_gio") or 0)
+        if not is_abnormal or r.get("admin_duyet_bat_thuong"):
+            total_hours += current_hours
+            
+        ws.cell(row=i+1, column=10, value=current_hours)
+        ws.cell(row=i+1, column=11, value=r.get("giai_trinh", ""))
+        ws.cell(row=i+1, column=12, value="Đã duyệt" if r.get("admin_duyet_bat_thuong") else "Chờ duyệt" if is_abnormal else "")
+
+    # Dòng tổng kết
+    last_row = len(records) + 2
+    ws.cell(row=last_row, column=1, value="TỔNG CỘNG").font = Font(bold=True)
+    ws.merge_cells(start_row=last_row, start_column=1, end_row=last_row, end_column=9)
+    
+    total_hours_cell = ws.cell(row=last_row, column=10, value=round(total_hours, 2))
+    total_hours_cell.font = Font(bold=True)
+    
+    ws.cell(row=last_row+1, column=1, value=f"Tổng số ngày bất thường: {abnormal_days}").font = Font(bold=True)
+    ws.cell(row=last_row+2, column=1, value="* Ghi chú: Chỉ tính giờ làm việc cho các ngày đúng giờ hoặc bất thường đã được Admin duyệt.").font = Font(italic=True, size=10)
 
     for col in ws.columns:
         max_len = max(len(str(cell.value or "")) for cell in col)
@@ -132,3 +149,16 @@ def export_excel(
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": "attachment; filename=cham_cong.xlsx"}
     )
+
+@router.post("/{record_id}/explain")
+def explain_abnormal(record_id: int, giai_trinh: str):
+    if not attendance_service.update_explanation(record_id, giai_trinh):
+        raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi")
+    return {"message": "Đã gửi giải trình"}
+
+
+@router.post("/{record_id}/approve")
+def approve_abnormal(record_id: int, approve: bool = True):
+    if not attendance_service.update_approval(record_id, approve):
+        raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi")
+    return {"message": "Đã cập nhật trạng thái duyệt"}

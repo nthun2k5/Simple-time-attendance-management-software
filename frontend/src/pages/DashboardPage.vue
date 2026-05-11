@@ -30,8 +30,8 @@
             </span>
             Lượt chấm công 7 ngày qua
           </h2>
-          <div class="h-64 w-full relative">
-            <Bar v-if="chartData" :data="chartData" :options="chartOptions" />
+          <div class="h-72 w-full relative">
+            <Line v-if="chartData" :data="chartData" :options="chartOptions" />
             <div v-else class="absolute inset-0 flex items-center justify-center text-gray-300">Đang tải...</div>
           </div>
         </div>
@@ -167,10 +167,10 @@ const user = computed(() => {
   catch { return {} }
 })
 const isAdmin = computed(() => user.value.role === 'admin')
-import { Bar } from 'vue-chartjs'
-import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js'
+import { Line } from 'vue-chartjs'
+import { Chart as ChartJS, Title, Tooltip, Legend, LineElement, PointElement, CategoryScale, LinearScale, Filler } from 'chart.js'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
+ChartJS.register(Title, Tooltip, Legend, LineElement, PointElement, CategoryScale, LinearScale, Filler)
 
 const loading = ref(true)
 const checkedIn = ref([])
@@ -180,8 +180,41 @@ const chartData = ref(null)
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
-  plugins: { legend: { display: false } },
-  scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+  tension: 0.4, // Tạo đường cong mềm mại
+  interaction: {
+    intersect: false,
+    mode: 'index',
+  },
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: 'rgba(255, 255, 255, 0.95)',
+      titleColor: '#1e293b',
+      bodyColor: '#1e293b',
+      borderColor: '#e2e8f0',
+      borderWidth: 1,
+      padding: 12,
+      boxPadding: 6,
+      usePointStyle: true,
+      callbacks: {
+        labelColor: () => ({
+          borderColor: '#4f46e5',
+          backgroundColor: '#4f46e5',
+        })
+      }
+    }
+  },
+  scales: {
+    y: {
+      beginAtZero: true,
+      ticks: { precision: 0, color: '#94a3b8' },
+      grid: { color: '#f1f5f9', drawBorder: false }
+    },
+    x: {
+      ticks: { color: '#94a3b8' },
+      grid: { display: false, drawBorder: false }
+    }
+  }
 }
 
 const stats = ref([
@@ -215,15 +248,15 @@ function formatTime(dt) {
 function badgeClass(status) {
   const map = {
     normal: 'bg-emerald-100 text-emerald-700',
-    late: 'bg-amber-100 text-amber-700',
+    late: 'bg-red-100 text-red-700',
     early_out: 'bg-orange-100 text-orange-700',
-    late_early: 'bg-red-100 text-red-700',
+    late_early: 'bg-red-600 text-white',
   }
   return map[status] || 'bg-gray-100 text-gray-600'
 }
 
 function statusLabel(status) {
-  return { normal: 'Đúng giờ', late: 'Muộn', early_out: 'Về sớm', late_early: 'Muộn & về sớm' }[status] || status
+  return { normal: 'Đúng giờ', late: 'Bất thường', early_out: 'Về sớm', late_early: 'Bất thường & về sớm' }[status] || status
 }
 
 async function loadData() {
@@ -247,9 +280,24 @@ async function loadData() {
     chartData.value = {
       labels: chartRes.data.labels,
       datasets: [{
-        label: 'Số người check-in',
-        backgroundColor: '#3b82f6',
-        borderRadius: 4,
+        label: 'Số người chấm công',
+        borderColor: '#4f46e5',
+        borderWidth: 3,
+        pointBackgroundColor: '#fff',
+        pointBorderColor: '#4f46e5',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        backgroundColor: (context) => {
+          const chart = context.chart;
+          const {ctx, chartArea} = chart;
+          if (!chartArea) return null;
+          const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+          gradient.addColorStop(0, 'rgba(79, 70, 229, 0.05)');
+          gradient.addColorStop(1, 'rgba(79, 70, 229, 0.25)');
+          return gradient;
+        },
         data: chartRes.data.data
       }]
     }

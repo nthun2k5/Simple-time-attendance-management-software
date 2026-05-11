@@ -1,114 +1,163 @@
 <template>
   <AppLayout>
-    <div class="space-y-6">
-      <!-- Profile Info Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-          Thông tin cá nhân
-        </h2>
+    <div class="max-w-5xl mx-auto space-y-8 animate-fade-in">
+      
+      <!-- Profile Header Hero -->
+      <div class="relative overflow-hidden bg-white rounded-3xl shadow-xl shadow-gray-100 border border-gray-100">
+        <!-- Cover Background Gradient -->
+        <div class="h-32 bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700"></div>
         
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label class="block text-sm font-medium text-gray-500 mb-1">Mã nhân viên</label>
-            <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-700 font-medium">
-              {{ user.ma_nhan_vien || 'Không có' }}
+        <div class="px-8 pb-8 -mt-12 flex flex-col md:flex-row items-end gap-6 relative z-10">
+          <!-- Avatar -->
+          <div class="w-32 h-32 rounded-3xl bg-white p-1.5 shadow-2xl shadow-indigo-100">
+            <div class="w-full h-full rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-4xl font-black text-white uppercase tracking-tighter">
+              {{ (user.ten_nhan_vien || '?')[0] }}
             </div>
           </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-500 mb-1">Họ và tên</label>
-            <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-700 font-medium">
-              {{ user.ten_nhan_vien || 'Không có' }}
+          
+          <!-- Name and Basic Info -->
+          <div class="flex-1 pb-2">
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight">{{ user.ten_nhan_vien }}</h1>
+            <div class="flex flex-wrap gap-3 mt-2">
+              <span class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold uppercase tracking-wider border border-indigo-100">
+                {{ user.role === 'admin' ? 'Quản trị viên' : 'Nhân viên' }}
+              </span>
+              <span class="px-3 py-1 bg-gray-50 text-gray-500 rounded-full text-xs font-bold uppercase tracking-wider border border-gray-100 flex items-center gap-1.5">
+                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
+                Đang hoạt động
+              </span>
             </div>
           </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-500 mb-1">Tài khoản (Username)</label>
-            <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-700 font-medium">
-              {{ user.username || 'Không có' }}
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-500 mb-1">Phòng ban</label>
-            <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-700 font-medium">
-              {{ user.phong_ban || 'Không có' }}
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-500 mb-1">Vai trò</label>
-            <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-gray-700 font-medium">
-              {{ user.role === 'admin' ? 'Quản trị viên' : 'Nhân viên' }}
-            </div>
+          
+          <!-- Quick Action -->
+          <div class="pb-2">
+            <div class="text-right text-xs text-gray-400 font-medium">Tham gia từ</div>
+            <div class="text-sm font-bold text-gray-700">{{ user.ngay_tao ? new Date(user.ngay_tao).toLocaleDateString('vi-VN') : '11/05/2026' }}</div>
           </div>
         </div>
       </div>
 
-      <!-- Change Password Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          Đổi mật khẩu
-        </h2>
-        
-        <form @submit.prevent="handleChangePassword" class="max-w-md space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu hiện tại</label>
-            <input 
-              v-model="form.oldPassword" 
-              type="password" 
-              required
-              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-              placeholder="Nhập mật khẩu hiện tại"
-            >
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left: Information Sections -->
+        <div class="lg:col-span-2 space-y-8">
+          <!-- Personal Info -->
+          <div class="bg-white rounded-3xl shadow-xl shadow-gray-100 border border-gray-100 p-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-8 flex items-center gap-3">
+              <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+              </div>
+              Thông tin chi tiết
+            </h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-8 gap-x-12">
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Mã nhân viên</label>
+                <p class="text-lg font-bold text-gray-800 font-mono">{{ user.ma_nhan_vien || '—' }}</p>
+              </div>
+              
+              <div class="space-y-1.5">
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Tài khoản</label>
+                <p class="text-lg font-bold text-gray-800">{{ user.username || '—' }}</p>
+              </div>
+              
+              <div class="space-y-1.5 border-t border-gray-50 pt-4">
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Phòng ban</label>
+                <div class="flex items-center gap-2.5 mt-1">
+                  <div class="w-8 h-8 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                  </div>
+                  <p class="text-lg font-bold text-gray-800">{{ user.phong_ban || 'Văn phòng' }}</p>
+                </div>
+              </div>
+              
+              <div class="space-y-1.5 border-t border-gray-50 pt-4">
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Email doanh nghiệp</label>
+                <p class="text-lg font-bold text-indigo-600 truncate">{{ user.username }}@antigravity.vn</p>
+              </div>
+            </div>
           </div>
           
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu mới</label>
-            <input 
-              v-model="form.newPassword" 
-              type="password" 
-              required
-              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-              placeholder="Nhập mật khẩu mới"
-            >
+          <!-- Account Summary -->
+          <div class="bg-gradient-to-br from-indigo-900 to-blue-900 rounded-3xl p-8 text-white">
+            <h3 class="text-lg font-bold mb-4">Hoạt động tài khoản</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                <div class="text-xs text-indigo-200 uppercase font-bold tracking-wider mb-1">Trạng thái</div>
+                <div class="text-xl font-black">Chính thức</div>
+              </div>
+              <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                <div class="text-xs text-indigo-200 uppercase font-bold tracking-wider mb-1">Bảo mật</div>
+                <div class="text-xl font-black">Cấp độ 2</div>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Xác nhận mật khẩu mới</label>
-            <input 
-              v-model="form.confirmPassword" 
-              type="password" 
-              required
-              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-              placeholder="Nhập lại mật khẩu mới"
-            >
+        <!-- Right: Change Password -->
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl shadow-xl shadow-gray-100 border border-gray-100 p-8 h-full">
+            <h2 class="text-xl font-bold text-gray-900 mb-8 flex items-center gap-3">
+              <div class="w-10 h-10 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+              </div>
+              Bảo mật
+            </h2>
+            
+            <form @submit.prevent="handleChangePassword" class="space-y-6">
+              <div class="space-y-2">
+                <label class="text-sm font-bold text-gray-700">Mật khẩu cũ</label>
+                <input 
+                  v-model="form.oldPassword" 
+                  type="password" 
+                  required
+                  class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 focus:bg-white outline-none transition-all text-sm"
+                  placeholder="••••••••"
+                >
+              </div>
+              
+              <div class="space-y-2">
+                <label class="text-sm font-bold text-gray-700">Mật khẩu mới</label>
+                <input 
+                  v-model="form.newPassword" 
+                  type="password" 
+                  required
+                  class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 focus:bg-white outline-none transition-all text-sm"
+                  placeholder="Tối thiểu 6 ký tự"
+                >
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-sm font-bold text-gray-700">Xác nhận lại</label>
+                <input 
+                  v-model="form.confirmPassword" 
+                  type="password" 
+                  required
+                  class="w-full px-4 py-3 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 focus:bg-white outline-none transition-all text-sm"
+                  placeholder="••••••••"
+                >
+              </div>
+
+              <!-- Alerts -->
+              <div v-if="errorMsg" class="p-4 bg-red-50 text-red-600 text-xs font-bold rounded-2xl border border-red-100 flex items-start gap-2 animate-shake">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                {{ errorMsg }}
+              </div>
+
+              <div v-if="successMsg" class="p-4 bg-emerald-50 text-emerald-600 text-xs font-bold rounded-2xl border border-emerald-100 flex items-start gap-2">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                {{ successMsg }}
+              </div>
+
+              <button 
+                type="submit" 
+                :disabled="isSubmitting"
+                class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all active:scale-95 disabled:opacity-50"
+              >
+                {{ isSubmitting ? 'Đang cập nhật...' : 'Cập nhật mật khẩu' }}
+              </button>
+            </form>
           </div>
-
-          <div v-if="errorMsg" class="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 flex items-start gap-2">
-            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            {{ errorMsg }}
-          </div>
-
-          <div v-if="successMsg" class="p-3 bg-green-50 text-green-600 text-sm rounded-xl border border-green-100 flex items-start gap-2">
-            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            {{ successMsg }}
-          </div>
-
-          <button 
-            type="submit" 
-            :disabled="isSubmitting"
-            class="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium w-full sm:w-auto mt-2"
-          >
-            {{ isSubmitting ? 'Đang lưu...' : 'Lưu mật khẩu mới' }}
-          </button>
-        </form>
+        </div>
       </div>
     </div>
   </AppLayout>
@@ -120,19 +169,11 @@ import AppLayout from '../components/AppLayout.vue'
 import { authAPI } from '../services/api'
 
 const user = computed(() => {
-  try {
-    return JSON.parse(localStorage.getItem('user') || '{}')
-  } catch {
-    return {}
-  }
+  try { return JSON.parse(localStorage.getItem('user') || '{}') }
+  catch { return {} }
 })
 
-const form = ref({
-  oldPassword: '',
-  newPassword: '',
-  confirmPassword: ''
-})
-
+const form = ref({ oldPassword: '', newPassword: '', confirmPassword: '' })
 const errorMsg = ref('')
 const successMsg = ref('')
 const isSubmitting = ref(false)
@@ -159,16 +200,19 @@ async function handleChangePassword() {
       new_password: form.value.newPassword
     })
     
-    successMsg.value = 'Đổi mật khẩu thành công'
-    form.value = {
-      oldPassword: '',
-      newPassword: '',
-      confirmPassword: ''
-    }
+    successMsg.value = 'Cập nhật mật khẩu thành công!'
+    form.value = { oldPassword: '', newPassword: '', confirmPassword: '' }
   } catch (err) {
-    errorMsg.value = err.response?.data?.detail || 'Có lỗi xảy ra khi đổi mật khẩu'
+    errorMsg.value = err.response?.data?.detail || 'Lỗi: Mật khẩu cũ không chính xác'
   } finally {
     isSubmitting.value = false
   }
 }
 </script>
+
+<style scoped>
+.animate-fade-in { animation: fadeIn 0.6s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.animate-shake { animation: shake 0.3s ease-in-out; }
+</style>

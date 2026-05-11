@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
   timeout: 10000,
 })
 
@@ -21,6 +21,7 @@ export const employeeAPI = {
   delete: (id) => api.delete(`/employees/${id}`),
   departments: () => api.get('/employees/departments'),
   countActive: () => api.get('/employees/count-active'),
+  getLeaveBalance: (id) => api.get(`/employees/${id}/leave-balance`),
 }
 
 // Attendance
@@ -34,6 +35,8 @@ export const attendanceAPI = {
   checkedOut: () => api.get('/attendance/today/checked-out'),
   notCheckedOut: () => api.get('/attendance/today/not-checked-out'),
   exportExcel: (params) => api.get('/attendance/export', { params, responseType: 'blob' }),
+  explain: (id, giai_trinh) => api.post(`/attendance/${id}/explain`, null, { params: { giai_trinh } }),
+  approveAbnormal: (id, approve) => api.post(`/attendance/${id}/approve`, null, { params: { approve } }),
 }
 
 // Report
@@ -63,6 +66,15 @@ export const departmentAPI = {
   create: (data) => api.post('/departments/', data),
   update: (id, data) => api.put(`/departments/${id}`, data),
   delete: (id) => api.delete(`/departments/${id}`),
+}
+
+// Leave Requests
+export const leaveAPI = {
+  create: (data) => api.post('/leave/', data),
+  myRequests: (employee_id) => api.get('/leave/me', { params: { employee_id } }),
+  allRequests: (params) => api.get('/leave/all', { params }),
+  approve: (id, approver_id, comment) => api.patch(`/leave/${id}/approve`, null, { params: { approver_id, comment } }),
+  reject: (id, approver_id, comment) => api.patch(`/leave/${id}/reject`, null, { params: { approver_id, comment } }),
 }
 
 export default api

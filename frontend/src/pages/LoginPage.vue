@@ -1,97 +1,139 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-sky-100 flex items-center justify-center p-4">
-    <!-- Background decoration -->
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute -top-40 -right-40 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl"></div>
-      <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-indigo-200/40 rounded-full blur-3xl"></div>
-      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-sky-200/30 rounded-full blur-3xl"></div>
-    </div>
-
-    <div class="w-full max-w-md relative">
-      <!-- Card -->
-      <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/60 p-8">
-        <!-- Logo -->
-        <div class="text-center mb-8">
-          <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200">
-            <svg class="w-11 h-11 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
+  <div class="min-h-screen bg-[#F8FAFC] flex items-center justify-center font-sans">
+    <!-- Main Container -->
+    <div class="w-full h-screen lg:flex overflow-hidden relative">
+      
+      <!-- Left Side: Image & Branding (Visible on Desktop) -->
+      <div class="hidden lg:flex lg:w-3/5 xl:w-2/3 relative overflow-hidden bg-indigo-900">
+        <img 
+          src="/login_bg_office.png" 
+          alt="Office Background" 
+          class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-overlay scale-110 hover:scale-100 transition-transform duration-[10s] ease-linear"
+        />
+        <div class="absolute inset-0 bg-gradient-to-tr from-indigo-950/80 via-transparent to-blue-900/40"></div>
+        
+        <!-- Content Overlay -->
+        <div class="relative z-10 flex flex-col justify-between h-full p-16 text-white">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center border border-white/30 overflow-hidden">
+              <img src="/logo.png" alt="Logo" class="w-full h-full object-cover" />
+            </div>
+            <span class="text-xl font-bold tracking-tight uppercase">Antigravity HRMS</span>
           </div>
-          <h1 class="text-2xl font-bold text-gray-800">PMQL Nhân Sự</h1>
-          <p class="text-gray-500 text-sm mt-1">Hệ thống Quản lý Chấm công</p>
-        </div>
-
-        <!-- Error -->
-        <div v-if="error" class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-sm mb-4 flex items-center gap-2">
-          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          {{ error }}
-        </div>
-
-        <!-- Form -->
-        <form @submit.prevent="handleLogin" class="space-y-5">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Tên đăng nhập</label>
-            <div class="relative">
-              <div class="absolute left-3 top-3 text-gray-400">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          
+          <div class="max-w-xl">
+            <h2 class="text-5xl font-extrabold leading-tight mb-6">
+              Giải pháp quản lý nhân sự <br/>
+              <span class="text-blue-400">thế hệ mới.</span>
+            </h2>
+            <p class="text-lg text-indigo-100/80 leading-relaxed mb-8">
+              Tối ưu hóa quy trình chấm công, quản lý nghỉ phép và theo dõi hiệu suất làm việc của nhân viên một cách thông minh, chính xác và minh bạch.
+            </p>
+            <div class="flex gap-4">
+              <div class="flex -space-x-3">
+                <div v-for="i in 4" :key="i" class="w-10 h-10 rounded-full border-2 border-indigo-900 bg-indigo-200 flex items-center justify-center text-xs font-bold text-indigo-900">
+                  {{ ['A', 'B', 'C', 'D'][i-1] }}
+                </div>
               </div>
-              <input
-                v-model="form.username"
-                type="text"
-                id="input-username"
-                placeholder="Nhập tên đăng nhập..."
-                required
-                class="w-full bg-gray-50 border border-gray-200 text-gray-800 placeholder-gray-400 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:bg-white transition-all"
-              />
+              <p class="text-sm self-center text-indigo-200">+1,200 nhân viên đang sử dụng</p>
             </div>
           </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Mật khẩu</label>
-            <div class="relative">
-              <div class="absolute left-3 top-3 text-gray-400">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-              </div>
-              <input
-                v-model="form.password"
-                :type="showPwd ? 'text' : 'password'"
-                id="input-password"
-                placeholder="Nhập mật khẩu..."
-                required
-                class="w-full bg-gray-50 border border-gray-200 text-gray-800 placeholder-gray-400 rounded-xl pl-10 pr-12 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 focus:bg-white transition-all"
-              />
-              <button type="button" @click="showPwd = !showPwd" class="absolute right-3 top-3 text-gray-400 hover:text-gray-600 transition-colors">
-                <svg v-if="!showPwd" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                </svg>
-                <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-                </svg>
-              </button>
+          
+          <div class="text-sm text-indigo-300">
+            &copy; 2026 Antigravity Team. All rights reserved.
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Login Form -->
+      <div class="w-full lg:w-2/5 xl:w-1/3 flex flex-col justify-center items-center p-8 sm:p-12 bg-white relative z-20 shadow-[-20px_0_50px_rgba(0,0,0,0.05)]">
+        
+        <div class="w-full max-w-sm">
+          <!-- Mobile Branding -->
+          <div class="lg:hidden flex flex-col items-center mb-10">
+            <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-xl shadow-indigo-100 overflow-hidden border border-gray-100">
+              <img src="/logo.png" alt="Logo" class="w-full h-full object-cover" />
             </div>
+            <h1 class="text-2xl font-bold text-gray-900 uppercase tracking-wider">Antigravity HRMS</h1>
           </div>
 
-          <button
-            type="submit"
-            id="btn-login"
-            :disabled="loading"
-            class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold py-3 rounded-xl transition-all duration-200 disabled:opacity-50 shadow-lg shadow-blue-200 hover:shadow-blue-300 hover:-translate-y-0.5 active:translate-y-0 mt-2"
-          >
-            <span v-if="loading" class="flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-              </svg>
-              Đang đăng nhập...
-            </span>
-            <span v-else>Đăng nhập</span>
-          </button>
-        </form>
+          <div class="mb-10">
+            <h3 class="text-3xl font-bold text-gray-900 mb-2">Đăng nhập</h3>
+            <p class="text-gray-500">Chào mừng bạn quay trở lại! Vui lòng nhập thông tin tài khoản.</p>
+          </div>
 
-        <div class="mt-6 pt-5 border-t border-gray-100 text-center">
-          <p class="text-xs text-gray-400">Mật khẩu mặc định nhân viên mới:</p>
-          <p class="text-sm font-mono font-semibold text-blue-600 bg-blue-50 inline-block px-3 py-1 rounded-lg mt-1">123456</p>
+          <!-- Error Alert -->
+          <div v-if="error" class="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 flex items-start gap-3 text-red-600 animate-shake">
+            <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="text-sm font-medium">{{ error }}</p>
+          </div>
+
+          <!-- Form -->
+          <form @submit.prevent="handleLogin" class="space-y-6">
+            <div class="space-y-1.5">
+              <label class="text-sm font-semibold text-gray-700">Tên đăng nhập</label>
+              <div class="relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                </div>
+                <input
+                  v-model="form.username"
+                  type="text"
+                  placeholder="admin / 12345678"
+                  required
+                  class="w-full bg-gray-50/50 border border-gray-200 text-gray-900 text-sm rounded-xl block pl-11 p-3.5 outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all"
+                />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-sm font-semibold text-gray-700">Mật khẩu</label>
+                <a href="#" class="text-xs font-semibold text-indigo-600 hover:text-indigo-500">Quên mật khẩu?</a>
+              </div>
+              <div class="relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400 group-focus-within:text-indigo-600 transition-colors">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+                <input
+                  v-model="form.password"
+                  :type="showPwd ? 'text' : 'password'"
+                  placeholder="••••••••"
+                  required
+                  class="w-full bg-gray-50/50 border border-gray-200 text-gray-900 text-sm rounded-xl block pl-11 pr-12 p-3.5 outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all"
+                />
+                <button type="button" @click="showPwd = !showPwd" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 transition-colors">
+                  <svg v-if="!showPwd" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center">
+              <input id="remember" type="checkbox" class="w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 focus:ring-2">
+              <label for="remember" class="ml-2 text-sm font-medium text-gray-500">Ghi nhớ đăng nhập</label>
+            </div>
+
+            <button
+              type="submit"
+              :disabled="loading"
+              class="w-full text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:outline-none focus:ring-indigo-300 font-bold rounded-xl text-md px-5 py-4 text-center transition-all shadow-lg shadow-indigo-100 hover:shadow-indigo-200 active:scale-95 disabled:opacity-70"
+            >
+              <span v-if="loading" class="flex items-center justify-center gap-2">
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                Đang kiểm tra...
+              </span>
+              <span v-else>Đăng nhập ngay</span>
+            </button>
+          </form>
+
         </div>
+        
+        <!-- Decorative blob -->
+        <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-50 pointer-events-none"></div>
       </div>
     </div>
   </div>
@@ -116,9 +158,20 @@ async function handleLogin() {
     localStorage.setItem('user', JSON.stringify(res.data))
     router.push('/dashboard')
   } catch (e) {
-    error.value = e.response?.data?.detail || 'Đăng nhập thất bại. Vui lòng thử lại.'
+    error.value = e.response?.data?.detail || 'Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.'
   } finally {
     loading.value = false
   }
 }
 </script>
+
+<style scoped>
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.animate-shake {
+  animation: shake 0.3s ease-in-out;
+}
+</style>

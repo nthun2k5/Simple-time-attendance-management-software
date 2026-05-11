@@ -61,3 +61,10 @@ def get_all_report(from_date=None, to_date=None):
 
 def get_export_data(employee_id=None, from_date=None, to_date=None):
     return attendance_repo.get_export_data(employee_id, from_date, to_date)
+
+def update_explanation(record_id: int, giai_trinh: str):
+    return attendance_repo.update_explanation(record_id, giai_trinh)
+
+
+def update_approval(record_id: int, status: bool):
+    return attendance_repo.update_approval(record_id, status)

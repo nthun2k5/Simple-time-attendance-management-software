@@ -13,7 +13,7 @@ def _check_late_status(check_in_time: datetime, employee_id: int) -> str:
     std_time = datetime.strptime(
         f"{check_in_time.date()} {gio_vao}", fmt
     ).replace(tzinfo=check_in_time.tzinfo)
-    return "late" if check_in_time > std_time else "normal"
+    return "late" if check_in_time.strftime("%H:%M") > std_time.strftime("%H:%M") else "normal"
 
 
 def get_today_record(employee_id: int) -> Optional[dict]:
@@ -59,9 +59,23 @@ def check_out(employee_id: int) -> dict:
     std_out = datetime.strptime(
         f"{now.date()} {gio_ra}", fmt
     )
-    status = existing["trang_thai"]
-    if now < std_out:
-        status = "early_out" if status == "normal" else "late_early"
+    status = existing["trang_thai"] or "normal"
+    
+    # So sánh thời gian (chỉ lấy giờ và phút để tránh sai lệch nhỏ)
+    now_time = now.strftime("%H:%M")
+    std_out_time = std_out.strftime("%H:%M")
+    
+    if now_time < std_out_time:
+        # Về sớm
+        if status == "normal":
+            status = "early_out"
+        elif status == "late":
+            status = "late_early"
+    elif now_time > std_out_time:
+        # Về muộn (tùy chọn: có thể giữ nguyên normal hoặc đánh dấu late_out)
+        # Ở đây ta giữ nguyên logic nếu là normal/late, 
+        # nhưng nếu muốn có thể thêm trạng thái mới.
+        pass
 
     with get_cursor() as cur:
         cur.execute(
@@ -118,113 +132,23 @@ def get_not_checked_in_today() -> List[dict]:
         )
         return cur.fetchall()
 
-
-def get_checked_in_today() -> List[dict]:
-    with get_cursor() as cur:
-        cur.execute(
-            """SELECT a.*, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban AS phong_ban, s.ten_ca, s.gio_bat_dau::varchar, s.gio_ket_thuc::varchar
-               FROM attendance a
-               JOIN employees e ON a.employee_id = e.id
-               LEFT JOIN departments d ON d.id = e.department_id
-               LEFT JOIN employee_shifts es ON es.employee_id = e.id
-               LEFT JOIN shifts s ON s.id = es.shift_id
-               WHERE a.ngay = CURRENT_DATE AND a.check_in IS NOT NULL
-               ORDER BY a.check_in"""
-        )
-        return cur.fetchall()
-
-
-def get_checked_out_today() -> List[dict]:
-    with get_cursor() as cur:
-        cur.execute(
-            """SELECT a.*, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban AS phong_ban, s.ten_ca, s.gio_bat_dau::varchar, s.gio_ket_thuc::varchar
-               FROM attendance a
-               JOIN employees e ON a.employee_id = e.id
-               LEFT JOIN departments d ON d.id = e.department_id
-               LEFT JOIN employee_shifts es ON es.employee_id = e.id
-               LEFT JOIN shifts s ON s.id = es.shift_id
-               WHERE a.ngay = CURRENT_DATE AND a.check_out IS NOT NULL
-               ORDER BY a.check_out"""
-        )
-        return cur.fetchall()
-
-
-def get_not_checked_out_today() -> List[dict]:
-    with get_cursor() as cur:
-        cur.execute(
-            """SELECT a.*, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban AS phong_ban, s.ten_ca, s.gio_bat_dau::varchar, s.gio_ket_thuc::varchar
-               FROM attendance a
-               JOIN employees e ON a.employee_id = e.id
-               LEFT JOIN departments d ON d.id = e.department_id
-               LEFT JOIN employee_shifts es ON es.employee_id = e.id
-               LEFT JOIN shifts s ON s.id = es.shift_id
-               WHERE a.ngay = CURRENT_DATE
-               AND a.check_in IS NOT NULL AND a.check_out IS NULL
-               ORDER BY a.check_in"""
-        )
-        return cur.fetchall()
-
-
-def get_dashboard_new_employees() -> List[dict]:
-    with get_cursor() as cur:
-        cur.execute(
-            """SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban AS phong_ban, e.ngay_tao::date as ngay_tao
-               FROM employees e
-               LEFT JOIN departments d ON d.id = e.department_id
-               WHERE e.trang_thai = 'active'
-               ORDER BY e.id DESC
-               LIMIT 5"""
-        )
-        return cur.fetchall()
-
-
-def get_dashboard_chart_data() -> dict:
-    with get_cursor() as cur:
-        # Get last 7 days attendance summary
-        cur.execute(
-            """SELECT a.ngay::date as ngay, COUNT(*) as so_luong
-               FROM attendance a
-               WHERE a.ngay >= CURRENT_DATE - INTERVAL '6 days'
-                 AND a.check_in IS NOT NULL
-               GROUP BY a.ngay
-               ORDER BY a.ngay ASC"""
-        )
-        rows = cur.fetchall()
-        
-        # Format the result to include all 7 days even if missing
-        result = {"labels": [], "data": []}
-        from datetime import date, timedelta
-        today = date.today()
-        history = {r["ngay"]: r["so_luong"] for r in rows}
-        
-        for i in range(6, -1, -1):
-            d = today - timedelta(days=i)
-            result["labels"].append(d.strftime("%d/%m"))
-            result["data"].append(history.get(d, 0))
-            
-        return result
-
-
 def get_dashboard_stats() -> dict:
     with get_cursor() as cur:
-        cur.execute("SELECT COUNT(*) as cnt FROM employees e JOIN accounts a ON e.id = a.employee_id WHERE e.trang_thai = 'active' AND a.role != 'admin'")
-        tong_nv = cur.fetchone()["cnt"]
-
-        cur.execute(
-            "SELECT COUNT(*) as cnt FROM attendance a JOIN employees e ON a.employee_id = e.id JOIN accounts acc ON e.id = acc.employee_id WHERE a.ngay = CURRENT_DATE AND a.check_in IS NOT NULL AND acc.role != 'admin'"
-        )
-        dang_lam = cur.fetchone()["cnt"]
-
-        cur.execute(
-            "SELECT COALESCE(SUM(a.tong_gio), 0) as total FROM attendance a JOIN employees e ON a.employee_id = e.id JOIN accounts acc ON e.id = acc.employee_id WHERE a.ngay = CURRENT_DATE AND acc.role != 'admin'"
-        )
-        tong_gio = float(cur.fetchone()["total"])
-
+        cur.execute("""
+            SELECT 
+                (SELECT COUNT(*) FROM employees e JOIN accounts a ON e.id = a.employee_id WHERE e.trang_thai = 'active' AND a.role != 'admin') as tong_nv,
+                (SELECT COUNT(*) FROM attendance a JOIN employees e ON a.employee_id = e.id JOIN accounts acc ON e.id = acc.employee_id WHERE a.ngay = CURRENT_DATE AND a.check_in IS NOT NULL AND acc.role != 'admin') as dang_lam,
+                (SELECT COALESCE(SUM(a.tong_gio), 0) FROM attendance a JOIN employees e ON a.employee_id = e.id JOIN accounts acc ON e.id = acc.employee_id WHERE a.ngay = CURRENT_DATE AND acc.role != 'admin') as tong_gio
+        """)
+        row = cur.fetchone()
+        tong_nv = row["tong_nv"]
+        dang_lam = row["dang_lam"]
+        
         return {
             "tong_nhan_vien": tong_nv,
             "dang_lam_hom_nay": dang_lam,
             "nghi_hom_nay": max(0, tong_nv - dang_lam),
-            "tong_gio_hom_nay": tong_gio
+            "tong_gio_hom_nay": float(row["tong_gio"])
         }
 
 
@@ -309,10 +233,14 @@ def get_export_data(employee_id: Optional[int] = None, from_date: Optional[date]
 def get_checked_in_today() -> List[dict]:
     with get_cursor() as cur:
         cur.execute("""
-            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban, a.check_in, a.trang_thai
+            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban, 
+                   a.check_in, a.check_out, a.trang_thai, a.tong_gio,
+                   s.ten_ca, s.gio_bat_dau::text as gio_bat_dau, s.gio_ket_thuc::text as gio_ket_thuc
             FROM employees e
             JOIN accounts acc ON e.id = acc.employee_id AND acc.role != 'admin'
             LEFT JOIN departments d ON d.id = e.department_id
+            LEFT JOIN employee_shifts es ON es.employee_id = e.id
+            LEFT JOIN shifts s ON s.id = es.shift_id
             JOIN attendance a ON a.employee_id = e.id AND a.ngay = CURRENT_DATE AND a.check_in IS NOT NULL
             WHERE e.trang_thai = 'active'
             ORDER BY a.check_in
@@ -323,12 +251,20 @@ def get_checked_in_today() -> List[dict]:
 def get_not_checked_in_today() -> List[dict]:
     with get_cursor() as cur:
         cur.execute("""
-            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban
+            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban,
+                   s.ten_ca, s.gio_bat_dau::text as gio_bat_dau, s.gio_ket_thuc::text as gio_ket_thuc
             FROM employees e
             JOIN accounts acc ON e.id = acc.employee_id AND acc.role != 'admin'
             LEFT JOIN departments d ON d.id = e.department_id
+            LEFT JOIN employee_shifts es ON es.employee_id = e.id
+            LEFT JOIN shifts s ON s.id = es.shift_id
             LEFT JOIN attendance a ON a.employee_id = e.id AND a.ngay = CURRENT_DATE
-            WHERE e.trang_thai = 'active' AND (a.id IS NULL OR a.check_in IS NULL)
+            WHERE e.trang_thai = 'active' 
+            AND (a.id IS NULL OR a.check_in IS NULL)
+            AND e.id NOT IN (
+                SELECT employee_id FROM leave_requests 
+                WHERE status = 'approved' AND CURRENT_DATE BETWEEN start_date AND end_date
+            )
             ORDER BY e.ten_nhan_vien
         """)
         return [dict(row) for row in cur.fetchall()]
@@ -337,10 +273,14 @@ def get_not_checked_in_today() -> List[dict]:
 def get_checked_out_today() -> List[dict]:
     with get_cursor() as cur:
         cur.execute("""
-            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban, a.check_out, a.tong_gio
+            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban, 
+                   a.check_in, a.check_out, a.trang_thai, a.tong_gio,
+                   s.ten_ca, s.gio_bat_dau::text as gio_bat_dau, s.gio_ket_thuc::text as gio_ket_thuc
             FROM employees e
             JOIN accounts acc ON e.id = acc.employee_id AND acc.role != 'admin'
             LEFT JOIN departments d ON d.id = e.department_id
+            LEFT JOIN employee_shifts es ON es.employee_id = e.id
+            LEFT JOIN shifts s ON s.id = es.shift_id
             JOIN attendance a ON a.employee_id = e.id AND a.ngay = CURRENT_DATE AND a.check_out IS NOT NULL
             WHERE e.trang_thai = 'active'
             ORDER BY a.check_out
@@ -351,10 +291,13 @@ def get_checked_out_today() -> List[dict]:
 def get_not_checked_out_today() -> List[dict]:
     with get_cursor() as cur:
         cur.execute("""
-            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban, a.check_in
+            SELECT e.id, e.ten_nhan_vien, e.ma_nhan_vien, d.ten_phong_ban as phong_ban, a.check_in,
+                   s.ten_ca, s.gio_bat_dau::text as gio_bat_dau, s.gio_ket_thuc::text as gio_ket_thuc
             FROM employees e
             JOIN accounts acc ON e.id = acc.employee_id AND acc.role != 'admin'
             LEFT JOIN departments d ON d.id = e.department_id
+            LEFT JOIN employee_shifts es ON es.employee_id = e.id
+            LEFT JOIN shifts s ON s.id = es.shift_id
             JOIN attendance a ON a.employee_id = e.id AND a.ngay = CURRENT_DATE AND a.check_in IS NOT NULL AND a.check_out IS NULL
             WHERE e.trang_thai = 'active'
             ORDER BY a.check_in
@@ -391,3 +334,21 @@ def get_dashboard_chart_data() -> dict:
             """, (d,))
             result["data"].append(cur.fetchone()["cnt"])
     return result
+
+
+def update_explanation(record_id: int, giai_trinh: str) -> bool:
+    with get_cursor() as cur:
+        cur.execute(
+            "UPDATE attendance SET giai_trinh = %s WHERE id = %s RETURNING id",
+            (giai_trinh, record_id)
+        )
+        return cur.fetchone() is not None
+
+
+def update_approval(record_id: int, status: bool) -> bool:
+    with get_cursor() as cur:
+        cur.execute(
+            "UPDATE attendance SET admin_duyet_bat_thuong = %s WHERE id = %s RETURNING id",
+            (status, record_id)
+        )
+        return cur.fetchone() is not None
